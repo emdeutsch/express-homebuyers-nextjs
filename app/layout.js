@@ -1,5 +1,6 @@
 import './globals.css';
 import FacebookPixel from '@/components/FacebookPixel/FacebookPixel';
+import GoFunnelTracking from '@/components/GoFunnelTracking/GoFunnelTracking';
 import { COMPANY_NAME, ACCENT_COLOR, LOGO_URL, PHONE } from '@/lib/config';
 
 export const metadata = {
@@ -17,6 +18,7 @@ export default function RootLayout({ children }) {
         <style>{`:root { --accent: ${ACCENT_COLOR}; }`}</style>
       </head>
       <body className="antialiased">
+        <GoFunnelTracking />
         {/* Header — white bg, centered phone (matches DMV landing layout) */}
         <header className="bg-white shadow-sm">
           <div className="mx-auto max-w-7xl px-4 py-3">
