@@ -67,10 +67,17 @@ export function SurveyProvider({ config, children }) {
 
   const submitSurvey = useCallback(async (contactData) => {
     setStatus('submitting');
+    // Mint a single Meta event id shared by the browser pixel fire (on
+    // /thank-you) and the webhook payload, so server-side CAPI can dedup.
+    const metaEventId = 'lead-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
+    try { sessionStorage.setItem('lead_event_id', metaEventId); } catch {}
     const payload = {
       ...formData,
       ...contactData,
       source: sourceName,
+      meta_event_id: metaEventId,
+      meta_event_name: 'Lead',
+      qualified: true,
     };
     await submitFormData(payload, trackingData);
     window.location.href = '/thank-you';
