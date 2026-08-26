@@ -5,9 +5,32 @@ import { OWNER_NAME, COMPANY_NAME, PHONE } from '@/lib/config';
 
 export default function ThankYouPage() {
   useEffect(() => {
-    try {
-      if (window.fbq) window.fbq('track', 'Lead');
-    } catch (e) { /* */ }
+    // Only fire Lead when arriving from a fresh survey submission.
+    // The submit path mints lead_event_id; a reload or direct visit
+    // finds nothing and fires nothing (prevents duplicate Leads).
+    let id = null;
+    try { id = sessionStorage.getItem('lead_event_id'); } catch (e) { /* */ }
+    if (!id) return;
+
+    // The pixel loads on a 3s delay (see FacebookPixel.js), so poll
+    // briefly for window.fbq instead of firing (and losing) at mount.
+    let attempts = 0;
+    const timer = setInterval(() => {
+      attempts += 1;
+      try {
+        if (window.fbq) {
+          window.fbq('track', 'Lead', {}, { eventID: id });
+          try { sessionStorage.removeItem('lead_event_id'); } catch (e) { /* */ }
+          clearInterval(timer);
+        } else if (attempts >= 30) {
+          clearInterval(timer);
+        }
+      } catch (e) {
+        clearInterval(timer);
+      }
+    }, 500);
+
+    return () => clearInterval(timer);
   }, []);
 
   return (

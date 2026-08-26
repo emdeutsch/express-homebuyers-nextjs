@@ -24,9 +24,6 @@ export default function FacebookPixel() {
         'https://connect.facebook.net/en_US/fbevents.js');
         window.fbq('init', FB_PIXEL_ID);
         window.fbq('track', 'PageView');
-        if (pathname === '/thank-you') {
-          window.fbq('track', 'Lead');
-        }
       } catch (e) {
         // Silently fail if FB pixel can't load
       }
